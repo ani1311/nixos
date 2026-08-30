@@ -8,6 +8,7 @@
   imports =
     [ # Include the results of the hardware scan.
       ./hardware-configuration.nix
+      ./gaming.nix
     ];
 
   # Bootloader.
@@ -23,6 +24,10 @@
 
   # Enable networking
   networking.networkmanager.enable = true;
+  networking.networkmanager.wifi.powersave = false;
+
+  hardware.enableRedistributableFirmware = true;
+  hardware.wirelessRegulatoryDatabase = true;
 
   # Set your time zone.
   time.timeZone = "America/Toronto";
@@ -62,6 +67,10 @@
     #media-session.enable = true;
   };
 
+  # Some nix settings
+  nix.settings.experimental-features = ["nix-command" "flakes"];
+  
+
   # Enable touchpad support (enabled default in most desktopManager).
   # services.xserver.libinput.enable = true;
 
@@ -70,6 +79,7 @@
     isNormalUser = true;
     description = "aniket";
     extraGroups = [ "networkmanager" "wheel" ];
+    shell = pkgs.zsh;
     packages = with pkgs; [
     #  thunderbird
     ];
@@ -88,8 +98,16 @@
     };
   };
 
+  programs.zsh.enable = true;
+
   # Allow unfree packages
   nixpkgs.config.allowUnfree = true;
+  
+  # Hyperland
+  programs.hyprland = {
+    enable = true;
+    xwayland.enable = true;
+  };
 
   # List packages installed in system profile. To search, run:
   # $ nix search wget
@@ -100,20 +118,30 @@
     		
     # Terminal and stuff
     alacritty
+    kitty
     zellij
     bottom
     zed-editor
     git
 
+    # Hyperland
+    hyprland
+    waybar
+    wofi
+    nwg-look
+    hyprpaper
+
     # Rust
     rustc
     cargo
 
-    # Gaming
-    steam 
-
     # AI Coding
     pi-coding-agent
+  ];
+
+  fonts.packages = with pkgs; [
+    nerd-fonts.jetbrains-mono
+    nerd-fonts.symbols-only 
   ];
 
   # Some programs need SUID wrappers, can be configured further or are
