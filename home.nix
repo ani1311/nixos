@@ -1,4 +1,4 @@
-{ config, pkgs, ... }:
+{ config, pkgs, lib, ... }:
 
 {
   home.username = "aniket";
@@ -50,7 +50,7 @@
     };
 
     initExtra = ''
-      export EDITOR=vim
+      export EDITOR=nvim
 
       HISTSIZE=100000
       SAVEHIST=100000
@@ -94,6 +94,22 @@
     userName = "Aniket";
     userEmail = "aniket.alur13@gmail.com";
   };
+	
+  # Vim stuff
+  programs.neovim = {
+    enable = true;
+    defaultEditor = true;
+    viAlias = true;
+    vimAlias = true;
+  };
+
+  home.activation.installLazyVim = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    if [ ! -d "$HOME/.config/nvim" ]; then
+      mkdir -p "$HOME/.config"
+      ${pkgs.git}/bin/git clone https://github.com/LazyVim/starter "$HOME/.config/nvim"
+      rm -rf "$HOME/.config/nvim/.git"
+    fi
+  '';
 
   home.packages = with pkgs; [
     eza
@@ -106,5 +122,13 @@
     zip
     curl
     btop
+
+    # editor stuff
+    zed-editor
+
+    lazygit
+    gcc
+    gnumake
+    tree-sitter
   ];
 }
